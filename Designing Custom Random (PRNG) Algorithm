@@ -1,0 +1,88 @@
+/*
+ * CustomPRNG_All.java
+ *
+ * Designing a Custom Pseudo Random Number Generator (PRNG)
+ * Using Java with:
+ *  - Custom algorithm (NOT Math.random)
+ *  - Multiple static methods
+ *  - Method overloading
+ *  - Generates int, double, float, mixed
+ *  - Usage shown in main()
+ *
+ * Mathematical Model:
+ * R(n+1) = (a * |R(n)| + c + (R(n) << 1)) mod m
+ */
+
+public class CustomPRNG_All {
+
+    /* =========================
+       SECTION 1: PRNG LOGIC
+       ========================= */
+
+    // Static seed (shared across calls)
+    private static long seed = System.currentTimeMillis();
+
+    // Constants (LCG-inspired)
+    private static final long A = 1664525;
+    private static final long C = 1013904223;
+    private static final long M = (long) Math.pow(2, 32);
+
+    // Core generator (private)
+    private static long nextSeed() {
+        seed = (A * Math.abs(seed) + C + (seed << 1)) % M;
+        return seed;
+    }
+
+    /* =========================
+       SECTION 2: OVERLOADED METHODS
+       ========================= */
+
+    // Random integer (full range)
+    public static int random() {
+        return (int) (nextSeed() % Integer.MAX_VALUE);
+    }
+
+    // Random integer within range
+    public static int random(int max) {
+        return (int) (nextSeed() % max);
+    }
+
+    // Random double between 0 and 1
+    public static double randomDouble() {
+        return nextSeed() / (double) M;
+    }
+
+    // Random float between 0 and 1
+    public static float randomFloat() {
+        return (float) (nextSeed() / (float) M);
+    }
+
+    // Mixed random number (integer + fraction)
+    public static double randomMixed(int max) {
+        int intPart = random(max);
+        double fracPart = randomDouble();
+        return intPart + fracPart;
+    }
+
+    /* =========================
+       SECTION 3: USAGE (MAIN)
+       ========================= */
+
+    public static void main(String[] args) {
+
+        System.out.println("Random Integer:");
+        System.out.println(CustomPRNG_All.random());
+
+        System.out.println("\nRandom Integer (0 - 99):");
+        System.out.println(CustomPRNG_All.random(100));
+
+        System.out.println("\nRandom Double:");
+        System.out.println(CustomPRNG_All.randomDouble());
+
+        System.out.println("\nRandom Float:");
+        System.out.println(CustomPRNG_All.randomFloat());
+
+        System.out.println("\nRandom Mixed Number:");
+        System.out.println(CustomPRNG_All.randomMixed(50));
+    }
+}
